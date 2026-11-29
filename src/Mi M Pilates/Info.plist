@@ -92,7 +92,7 @@
 	<true/>
 	<key>WKAppBoundDomains</key>
 	<array>
-		<string>mpilates.es/prueba-app</string>
+		<string>mpilates.es/app</string>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
