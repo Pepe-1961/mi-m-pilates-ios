@@ -108,6 +108,10 @@ func handlePushPermission() {
                 returnPermissionResult(isGranted: false)
             case .authorized, .ephemeral, .provisional:
                 returnPermissionResult(isGranted: true)
+                // [v1.1 push] ya autorizado: registrar igualmente para obtener el token FCM
+                DispatchQueue.main.async {
+                  UIApplication.shared.registerForRemoteNotifications()
+                }
             @unknown default:
                 return;
             }

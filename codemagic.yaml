@@ -25,6 +25,12 @@ workflows:
             rm "$b64file"
             echo "Decodificado: $outfile"
           done
+      - name: Comprobar GoogleService-Info.plist real (push v1.1)
+        script: |
+          set -e
+          GS="src/Mi M Pilates/GoogleService-Info.plist"
+          B=$(/usr/libexec/PlistBuddy -c "Print :BUNDLE_ID" "$GS")
+          if [ "$B" != "$BUNDLE_ID" ]; then echo "GoogleService-Info.plist es la plantilla ($B), no la de Firebase «mpilates» para $BUNDLE_ID"; exit 1; fi
       - name: Instalar dependencias de CocoaPods
         script: |
           set -e
