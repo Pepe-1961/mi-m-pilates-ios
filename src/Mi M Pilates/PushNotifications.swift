@@ -108,6 +108,10 @@ func handlePushPermission() {
                 returnPermissionResult(isGranted: false)
             case .authorized, .ephemeral, .provisional:
                 returnPermissionResult(isGranted: true)
+                // [v1.1 push] ya autorizado: registrar igualmente para obtener el token FCM
+                DispatchQueue.main.async {
+                  UIApplication.shared.registerForRemoteNotifications()
+                }
             @unknown default:
                 return;
             }
@@ -151,10 +155,9 @@ func handleFCMToken(){
         Messaging.messaging().token { token, error in
             if let error = error {
                 print("Error fetching FCM registration token: \(error)")
-                checkViewAndEvaluate(event: "push-token", detail: "ERROR GET TOKEN")
+                checkViewAndEvaluate(event: "push-token", detail: "'ERROR GET TOKEN'")
             } else if let token = token {
-                print("FCM registration token: \(token)")
-                checkViewAndEvaluate(event: "push-token", detail: "'\(token)'")
+                                checkViewAndEvaluate(event: "push-token", detail: "'\(token)'")
             }
         }   
     })

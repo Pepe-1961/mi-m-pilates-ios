@@ -11,8 +11,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
 
-// TODO: if we're using Firebase, uncomment next string
-        //FirebaseApp.configure()
+        // [v1.1 push] Firebase activado (proyecto «mpilates»; necesita el GoogleService-Info.plist real)
+        FirebaseApp.configure()
 
         // [START set_messaging_delegate]
         Messaging.messaging().delegate = self
@@ -28,8 +28,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
       //      options: authOptions,
       //      completionHandler: {_, _ in })
 
-// TODO: if we're using Firebase, uncomment next string
-        // application.registerForRemoteNotifications()
+        // [v1.1 push] El permiso NO se pide al abrir: lo pide la web cuando la clienta marca la casilla en Mi cuenta.
+        // Si ya lo dio antes, se vuelve a registrar para que el token FCM llegue a la web y se renueve.
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            if settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional || settings.authorizationStatus == .ephemeral {
+                DispatchQueue.main.async { application.registerForRemoteNotifications() }
+            }
+        }
 
         // [END register_for_notifications]
         return true
@@ -131,7 +136,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     extension AppDelegate : MessagingDelegate {
       // [START refresh_token]
       func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-        print("Firebase registration token: \(String(describing: fcmToken))")
+        // (no se escribe el token en el log)
         
         let dataDict:[String: String] = ["token": fcmToken ?? ""]
         NotificationCenter.default.post(name: Notification.Name("FCMToken"), object: nil, userInfo: dataDict)
